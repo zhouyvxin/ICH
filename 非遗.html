@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拾遗 · 中国省级非物质文化遗产图鉴</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #f3ede4;
+            background-image: radial-gradient(circle at 20% 30%, rgba(180,150,120,0.08) 0%, transparent 30%),
+                              radial-gradient(circle at 80% 70%, rgba(140,110,80,0.06) 0%, transparent 40%);
+            font-family: "Songti SC", "Noto Serif SC", "STSong", "SimSun", "Times New Roman", serif;
+            color: #2e241e;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .app-container { max-width: 1280px; width: 100%; }
+
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 {
+            font-size: 2.6rem; font-weight: 400; letter-spacing: 0.3em;
+            color: #4a372b; text-shadow: 1px 1px 0 rgba(255,245,235,0.6);
+            margin-bottom: 0.5rem; padding-left: 0.3em;
+        }
+        .header .subtitle {
+            font-size: 1rem; color: #7a6557; letter-spacing: 0.2em;
+            border-top: 1px solid #c9b8a8; border-bottom: 1px solid #c9b8a8;
+            display: inline-block; padding: 0.4rem 2rem; margin-top: 0.25rem;
+        }
+        .header .seal {
+            display: inline-block; background-color: #9e2b2b; color: #f3ede4;
+            font-size: 0.75rem; padding: 0.2rem 0.8rem; letter-spacing: 0.15em;
+            border-radius: 1px; margin-top: 0.75rem;
+            font-family: "KaiTi", "STKaiti", serif;
+            transform: rotate(-1deg); box-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+        }
+
+        .map-section {
+            background: #faf6f0;
+            border: 1px solid #d4c2b0;
+            border-radius: 4px;
+            padding: 2rem 1.5rem 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 20px -12px rgba(60,40,20,0.3), inset 0 0 0 1px rgba(255,252,245,0.9);
+            position: relative;
+        }
+        .map-section::before {
+            content: "九州舆图 · 悬停高亮，点击省份探非遗";
+            position: absolute;
+            top: 12px;
+            left: 20px;
+            font-size: 0.8rem;
+            color: #9a8a7a;
+            letter-spacing: 0.15em;
+            font-family: "KaiTi", "STKaiti", serif;
+        }
+
+        .map-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #chinaMap {
+            width: 100%;
+            height: 600px;
+            max-width: 1000px;
+        }
+
+        .heritage-panel {
+            background: #faf6f0;
+            border: 1px solid #d4c2b0;
+            border-radius: 4px;
+            padding: 2rem 2.5rem;
+            box-shadow: 0 10px 25px -12px rgba(60,40,20,0.35), inset 0 0 0 1px rgba(255,252,245,0.9);
+            min-height: 420px;
+            position: relative;
+        }
+        .heritage-panel::before {
+            content: ""; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px solid rgba(180,150,120,0.25); border-radius: 2px; pointer-events: none;
+        }
+        .heritage-content { position: relative; z-index: 1; }
+
+        .heritage-placeholder {
+            text-align: center; color: #9a8a7a; font-size: 1.2rem;
+            letter-spacing: 0.15em; padding: 4rem 1rem; font-style: italic;
+        }
+
+        .heritage-item { display: flex; flex-wrap: wrap; gap: 2rem; align-items: flex-start; }
+
+        .heritage-image-wrap {
+            flex: 1 1 300px; min-width: 260px; background: #e8ddd0;
+            border: 1px solid #cbb9a6; padding: 0.75rem; border-radius: 2px;
+            box-shadow: inset 0 0 0 1px #faf6f0;
+        }
+
+        .heritage-art {
+            width: 100%;
+            height: 260px;
+            display: block;
+            border-radius: 1px;
+            border: 1px solid #cbb9a6;
+            background: #d9cdbf;
+            overflow: hidden;
+        }
+        .heritage-art svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .heritage-info { flex: 2 1 400px; }
+
+        .heritage-name {
+            font-size: 2rem; font-weight: 400; color: #4a2e1e;
+            letter-spacing: 0.1em; margin-bottom: 0.5rem;
+            border-left: 4px solid #9e2b2b; padding-left: 1rem; line-height: 1.3;
+        }
+        .heritage-province-tag {
+            display: inline-block; background: #e8d9c8; color: #5a3e2e;
+            font-size: 0.8rem; padding: 0.2rem 1rem; letter-spacing: 0.1em;
+            margin-bottom: 1.2rem; border-radius: 2px; border: 1px solid #cbb9a6;
+        }
+        .heritage-desc {
+            font-size: 1rem; line-height: 1.9; color: #3d2e24;
+            margin-bottom: 1.5rem; text-align: justify;
+        }
+        .heritage-status {
+            background: #f2ebe2; border-left: 3px solid #b38b6b;
+            padding: 1rem 1.25rem; border-radius: 0 2px 2px 0;
+            font-size: 0.95rem; line-height: 1.8; color: #4a372b;
+        }
+
+        .footer {
+            margin-top: 2rem; text-align: center; font-size: 0.8rem;
+            color: #9a8a7a; letter-spacing: 0.1em;
+            border-top: 1px solid #d8cbbc; padding-top: 1.5rem; width: 100%;
+        }
+
+        @media (max-width: 700px) {
+            .header h1 { font-size: 1.8rem; letter-spacing: 0.15em; }
+            .map-section { padding: 1.2rem 0.5rem; }
+            #chinaMap { height: 360px; }
+            .heritage-panel { padding: 1.5rem 1.25rem; }
+            .heritage-name { font-size: 1.5rem; }
+            .heritage-item { gap: 1.25rem; }
+            .heritage-art { height: 220px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>拾 遗</h1>
+            <div class="subtitle">中国省级非物质文化遗产图鉴</div>
+            <div class="seal">九州匠韵 · 薪火相传</div>
+        </div>
+
+        <div class="map-section">
+            <div class="map-wrapper">
+                <div id="chinaMap"></div>
+            </div>
+        </div>
+
+        <div class="heritage-panel">
+            <div class="heritage-content" id="heritageContent">
+                <div class="heritage-placeholder">— 请点击上方地图中的省份，探寻非遗之美 —</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            数据来源：中国非物质文化遗产网 · 国家级非物质文化遗产代表性项目名录
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/china.js"></script>
+    <script>
+        // ============================================================
+        // SVG 非遗插画生成器：每个省份一幅专属复古写实风格插画
+        // ============================================================
+        function svgArt(province) {
+            const arts = {
+                "北京": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-bj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a4a"/><stop offset="1" stop-color="#141c24"/></linearGradient>
+                            <linearGradient id="gold-bj" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e08b"/><stop offset="0.5" stop-color="#d4a843"/><stop offset="1" stop-color="#8a5e1f"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-bj)"/>
+                        <!-- 戏台光影 -->
+                        <ellipse cx="200" cy="240" rx="180" ry="40" fill="rgba(212,168,67,0.15)"/>
+                        <!-- 头冠 -->
+                        <path d="M140 90 Q200 20 260 90 L250 100 Q200 50 150 100 Z" fill="url(#gold-bj)"/>
+                        <circle cx="200" cy="42" r="9" fill="#e63946"/>
+                        <circle cx="172" cy="52" r="6" fill="#f1faee"/>
+                        <circle cx="228" cy="52" r="6" fill="#f1faee"/>
+                        <circle cx="152" cy="70" r="5" fill="#f1faee"/>
+                        <circle cx="248" cy="70" r="5" fill="#f1faee"/>
+                        <!-- 脸谱 -->
+                        <ellipse cx="200" cy="135" rx="52" ry="60" fill="#f6e7d7"/>
+                        <path d="M160 125 Q180 95 200 118 Q220 95 240 125 Q220 115 200 130 Q180 115 160 125Z" fill="#c1121f"/>
+                        <path d="M172 140 Q200 155 228 140 Q210 148 200 145 Q190 148 172 140Z" fill="#c1121f"/>
+                        <ellipse cx="176" cy="148" rx="10" ry="5" fill="#1d1d1d"/>
+                        <ellipse cx="224" cy="148" rx="10" ry="5" fill="#1d1d1d"/>
+                        <path d="M160 110 Q200 85 240 110" stroke="#1d3557" stroke-width="4" fill="none"/>
+                        <!-- 髯口 -->
+                        <path d="M165 185 Q200 245 235 185 Q200 215 165 185Z" fill="#1d1d1d"/>
+                        <!-- 折扇 -->
+                        <g transform="translate(290,160) rotate(18)">
+                            <path d="M0 0 L-55 -75 A90 90 0 0 1 55 -75 Z" fill="#f4d35e"/>
+                            <path d="M0 0 L-55 -75 M0 0 L-28 -80 M0 0 L0 -82 M0 0 L28 -80 M0 0 L55 -75" stroke="#8a5e1f" stroke-width="2"/>
+                            <circle cx="0" cy="0" r="5" fill="#8a5e1f"/>
+                        </g>
+                        <!-- 戏服肩纹 -->
+                        <path d="M110 250 Q200 180 290 250 Z" fill="#1d3557"/>
+                        <path d="M130 250 Q200 200 270 250 Z" fill="#e63946" opacity="0.7"/>
+                        <!-- 珍珠 -->
+                        <circle cx="135" cy="110" r="4" fill="#fff"/>
+                        <circle cx="265" cy="110" r="4" fill="#fff"/>
+                        <circle cx="125" cy="130" r="4" fill="#fff"/>
+                        <circle cx="275" cy="130" r="4" fill="#fff"/>
+                    </svg>`,
+                "天津": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="400" height="260" fill="#efe5d5"/>
+                        <rect x="20" y="20" width="360" height="220" fill="#f8f1e4" stroke="#c9b38c" stroke-width="2"/>
+                        <text x="200" y="48" text-anchor="middle" font-size="20" fill="#3a2c24" font-family="KaiTi, STKaiti, serif" letter-spacing="8">连年有余</text>
+                        <!-- 娃娃 -->
+                        <circle cx="150" cy="105" r="38" fill="#f7dcc4"/>
+                        <path d="M112 95 Q150 55 188 95 Q170 75 150 80 Q130 75 112 95Z" fill="#1d1d1d"/>
+                        <circle cx="118" cy="88" r="12" fill="#1d1d1d"/>
+                        <circle cx="182" cy="88" r="12" fill="#1d1d1d"/>
+                        <circle cx="137" cy="108" r="4" fill="#1d1d1d"/>
+                        <circle cx="163" cy="108" r="4" fill="#1d1d1d"/>
+                        <path d="M145 122 Q150 128 155 122" stroke="#c1121f" stroke-width="3" fill="none"/>
+                        <circle cx="150" cy="98" r="2" fill="#c1121f"/>
+                        <!-- 衣服 -->
+                        <path d="M100 145 Q150 120 200 145 L210 200 Q150 215 90 200 Z" fill="#2a9d8f"/>
+                        <path d="M120 145 L150 175 L180 145" stroke="#e9c46a" stroke-width="4" fill="none"/>
+                        <!-- 大鲤鱼 -->
+                        <g transform="translate(255,150) rotate(-12)">
+                            <path d="M-60 0 Q-95 -30 -120 -15 Q-100 0 -120 20 Q-95 30 -60 0Z" fill="#e76f51"/>
+                            <ellipse cx="0" cy="0" rx="62" ry="32" fill="#d62828"/>
+                            <path d="M-40 -15 Q0 -40 40 -15" stroke="#f4a261" stroke-width="5" fill="none"/>
+                            <path d="M-40 15 Q0 40 40 15" stroke="#f4a261" stroke-width="5" fill="none"/>
+                            <circle cx="32" cy="-8" r="5" fill="#fff"/>
+                            <circle cx="32" cy="-8" r="2" fill="#111"/>
+                        </g>
+                        <!-- 莲花荷叶 -->
+                        <g transform="translate(300,95)">
+                            <ellipse cx="0" cy="0" rx="28" ry="18" fill="#f28482"/>
+                            <ellipse cx="0" cy="-6" rx="18" ry="12" fill="#f6bd60"/>
+                            <path d="M0 18 Q10 50 -10 70" stroke="#2a9d8f" stroke-width="3" fill="none"/>
+                            <path d="M40 30 Q70 10 80 40 Q50 55 40 30Z" fill="#2a9d8f"/>
+                        </g>
+                    </svg>`,
+                "河北": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="400" height="260" fill="#f6eedf"/>
+                        <rect x="14" y="14" width="372" height="232" fill="#fbf5e8" stroke="#8d6e4a" stroke-width="2"/>
+                        <!-- 右侧竖排题字 -->
+                        <rect x="315" y="40" width="42" height="180" fill="#1f1f1f"/>
+                        <text x="336" y="72" text-anchor="middle" font-size="16" fill="#f6eedf" font-family="KaiTi, STKaiti, serif">中</text>
+                        <text x="336" y="94" text-anchor="middle" font-size="16" fill="#f6eedf" font-family="KaiTi, STKaiti, serif">国</text>
+                        <text x="336" y="116" text-anchor="middle" font-size="16" fill="#f6eedf" font-family="KaiTi, STKaiti, serif">蔚</text>
+                        <text x="336" y="138" text-anchor="middle" font-size="16" fill="#f6eedf" font-family="KaiTi, STKaiti, serif">县</text>
+                        <text x="336" y="160" text-anchor="middle" font-size="16" fill="#f6eedf" font-family="KaiTi, STKaiti, serif">剪</text>
+                        <text x="336" y="182" text-anchor="middle" font-size="16" fill="#f6eedf" font-family="KaiTi, STKaiti, serif">纸</text>
+                        <!-- 牛剪影 -->
+                        <g transform="translate(180,150)">
+                            <path d="M-110 -10 Q-90 -55 -20 -50 Q40 -50 80 -30 Q115 -15 120 15 Q115 40 90 45 L85 85 L70 85 L72 45 Q40 50 10 45 L5 85 L-12 85 L-8 45 Q-50 48 -80 35 Q-115 20 -110 -10Z" fill="#5a1e1e"/>
+                            <path d="M-95 -20 Q-75 -45 -30 -42" stroke="#a23b3b" stroke-width="4" fill="none"/>
+                            <circle cx="-55" cy="-15" r="5" fill="#f6eedf"/>
+                            <circle cx="-55" cy="-15" r="2" fill="#111"/>
+                            <path d="M-112 -28 Q-130 -45 -118 -58" stroke="#5a1e1e" stroke-width="6" fill="none" stroke-linecap="round"/>
+                            <!-- 梅花枝 -->
+                            <path d="M-100 40 Q-60 55 -30 30" stroke="#3a2c24" stroke-width="2" fill="none"/>
+                            <circle cx="-70" cy="42" r="4" fill="#c1121f"/>
+                            <circle cx="-45" cy="35" r="4" fill="#c1121f"/>
+                        </g>
+                        <!-- 印章 -->
+                        <rect x="40" y="190" width="28" height="28" fill="#b23a3a"/>
+                        <text x="54" y="210" text-anchor="middle" font-size="12" fill="#fbf5e8" font-family="KaiTi, serif">福</text>
+                    </svg>`,
+                "山西": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="bg-sx" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#6b3a2a"/><stop offset="1" stop-color="#2a1610"/></radialGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-sx)"/>
+                        <!-- 彩旗 -->
+                        <path d="M40 30 L60 120 L20 120Z" fill="#2a9d8f" opacity="0.8"/>
+                        <path d="M360 30 L380 120 L340 120Z" fill="#e9c46a" opacity="0.8"/>
+                        <!-- 红面具 -->
+                        <ellipse cx="200" cy="135" rx="58" ry="70" fill="#b71c1c"/>
+                        <path d="M150 100 Q200 65 250 100 Q225 90 200 100 Q175 90 150 100Z" fill="#7f1010"/>
+                        <circle cx="176" cy="128" r="10" fill="#f6eedf"/>
+                        <circle cx="224" cy="128" r="10" fill="#f6eedf"/>
+                        <circle cx="176" cy="128" r="4" fill="#111"/>
+                        <circle cx="224" cy="128" r="4" fill="#111"/>
+                        <path d="M165 160 Q200 190 235 160 Q200 175 165 160Z" fill="#2a0a0a"/>
+                        <!-- 獠牙 -->
+                        <path d="M178 162 L184 182 L190 162Z" fill="#f6eedf"/>
+                        <path d="M210 162 L216 182 L222 162Z" fill="#f6eedf"/>
+                        <!-- 头顶羽毛 -->
+                        <path d="M200 65 Q180 20 150 28" stroke="#2a9d8f" stroke-width="5" fill="none"/>
+                        <path d="M200 65 Q220 20 250 28" stroke="#e63946" stroke-width="5" fill="none"/>
+                        <!-- 黑袍纹饰 -->
+                        <path d="M100 250 Q200 185 300 250Z" fill="#141414"/>
+                        <path d="M130 250 Q200 210 270 250" stroke="#c9b38c" stroke-width="2" fill="none"/>
+                        <circle cx="200" cy="220" r="10" fill="#c9b38c" opacity="0.6"/>
+                    </svg>`,
+                "内蒙古": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="sky-nm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a7c9b"/><stop offset="0.6" stop-color="#a7c4d4"/><stop offset="1" stop-color="#d9e4d4"/></linearGradient>
+                            <linearGradient id="grass-nm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a9a5b"/><stop offset="1" stop-color="#4a5d2e"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#sky-nm)"/>
+                        <!-- 云 -->
+                        <ellipse cx="80" cy="55" rx="55" ry="18" fill="rgba(255,255,255,0.65)"/>
+                        <ellipse cx="130" cy="45" rx="40" ry="15" fill="rgba(255,255,255,0.55)"/>
+                        <ellipse cx="310" cy="70" rx="65" ry="20" fill="rgba(255,255,255,0.55)"/>
+                        <!-- 草原 -->
+                        <path d="M0 180 Q200 160 400 185 L400 260 L0 260Z" fill="url(#grass-nm)"/>
+                        <!-- 长调歌手们 -->
+                        <g>
+                            <!-- 左一红袍 -->
+                            <ellipse cx="70" cy="175" rx="20" ry="32" fill="#b71c1c"/>
+                            <circle cx="70" cy="138" r="14" fill="#f2d5b8"/>
+                            <path d="M56 132 Q70 116 84 132" fill="#1d1d1d"/>
+                            <path d="M58 122 L70 102 L82 122Z" fill="#c9a227"/>
+                            <!-- 左二蓝袍 -->
+                            <ellipse cx="125" cy="178" rx="20" ry="34" fill="#1d4e89"/>
+                            <circle cx="125" cy="140" r="14" fill="#f2d5b8"/>
+                            <path d="M111 134 Q125 118 139 134" fill="#1d1d1d"/>
+                            <!-- 中间绿袍 -->
+                            <ellipse cx="185" cy="175" rx="20" ry="35" fill="#2a6f5e"/>
+                            <circle cx="185" cy="137" r="14" fill="#f2d5b8"/>
+                            <path d="M171 131 Q185 115 199 131" fill="#1d1d1d"/>
+                            <!-- 右二紫袍 -->
+                            <ellipse cx="245" cy="178" rx="20" ry="34" fill="#4a2c6b"/>
+                            <circle cx="245" cy="140" r="14" fill="#f2d5b8"/>
+                            <path d="M231 134 Q245 118 259 134" fill="#1d1d1d"/>
+                            <!-- 右一棕袍 马头琴 -->
+                            <ellipse cx="305" cy="176" rx="20" ry="33" fill="#6b4423"/>
+                            <circle cx="305" cy="138" r="14" fill="#f2d5b8"/>
+                            <path d="M291 132 Q305 116 319 132" fill="#1d1d1d"/>
+                            <path d="M305 165 Q320 185 312 215" stroke="#8b5e3c" stroke-width="4" fill="none"/>
+                        </g>
+                        <!-- 飞鸟 -->
+                        <path d="M260 40 Q270 32 280 40 Q270 36 260 40Z" fill="#3a2c24"/>
+                    </svg>`,
+                "辽宁": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="bg-ln" cx="55%" cy="45%" r="65%"><stop offset="0" stop-color="#fff3d6"/><stop offset="0.6" stop-color="#d4b483"/><stop offset="1" stop-color="#3a2c24"/></radialGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-ln)"/>
+                        <!-- 窗框光 -->
+                        <rect x="150" y="30" width="180" height="170" fill="rgba(255,248,225,0.55)" stroke="#5a3e2e" stroke-width="4"/>
+                        <line x1="240" y1="30" x2="240" y2="200" stroke="#5a3e2e" stroke-width="3"/>
+                        <line x1="150" y1="115" x2="330" y2="115" stroke="#5a3e2e" stroke-width="3"/>
+                        <!-- 皮影人1 -->
+                        <g transform="translate(205,130)">
+                            <ellipse cx="0" cy="20" rx="26" ry="45" fill="#2a9d8f" opacity="0.9"/>
+                            <circle cx="0" cy="-35" r="18" fill="#f4d35e" opacity="0.95"/>
+                            <path d="M-20 -50 Q0 -75 20 -50" stroke="#c1121f" stroke-width="6" fill="none"/>
+                            <path d="M-26 0 L-55 25" stroke="#2a9d8f" stroke-width="6"/>
+                            <path d="M26 0 L55 -10" stroke="#2a9d8f" stroke-width="6"/>
+                            <path d="M-15 60 L-15 110 M15 60 L15 110" stroke="#2a9d8f" stroke-width="4"/>
+                        </g>
+                        <!-- 皮影人2 -->
+                        <g transform="translate(285,125)">
+                            <ellipse cx="0" cy="20" rx="24" ry="43" fill="#e63946" opacity="0.9"/>
+                            <circle cx="0" cy="-34" r="17" fill="#f4d35e" opacity="0.95"/>
+                            <path d="M-18 -48 Q0 -72 18 -48" stroke="#2a9d8f" stroke-width="6" fill="none"/>
+                            <path d="M-24 0 L-50 20" stroke="#e63946" stroke-width="6"/>
+                            <path d="M24 0 L50 10" stroke="#e63946" stroke-width="6"/>
+                            <path d="M-13 58 L-13 105 M13 58 L13 105" stroke="#e63946" stroke-width="4"/>
+                        </g>
+                        <!-- 操偶人剪影 -->
+                        <circle cx="105" cy="155" r="18" fill="#1d1d1d"/>
+                        <path d="M85 175 Q105 155 125 175 L130 230 L80 230Z" fill="#1d1d1d"/>
+                        <path d="M115 190 L175 150" stroke="#1d1d1d" stroke-width="5"/>
+                        <!-- 光尘 -->
+                        <circle cx="180" cy="80" r="3" fill="#fff" opacity="0.7"/>
+                        <circle cx="230" cy="65" r="2" fill="#fff" opacity="0.6"/>
+                        <circle cx="280" cy="90" r="2.5" fill="#fff" opacity="0.6"/>
+                    </svg>`,
+                "吉林": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="400" height="260" fill="#2c2622"/>
+                        <rect x="20" y="20" width="360" height="220" fill="#3b332c" stroke="#7a6557" stroke-width="2"/>
+                        <!-- 围坐群像 -->
+                        <g>
+                            <!-- 左蓝袍 -->
+                            <ellipse cx="65" cy="185" rx="22" ry="38" fill="#1d4e89"/>
+                            <circle cx="65" cy="140" r="15" fill="#e8c9a8"/>
+                            <path d="M50 132 Q65 118 80 132" fill="#1d1d1d"/>
+                            <!-- 左二花衣 -->
+                            <ellipse cx="120" cy="188" rx="22" ry="36" fill="#c1121f"/>
+                            <circle cx="120" cy="144" r="15" fill="#e8c9a8"/>
+                            <path d="M105 138 L135 128" stroke="#f4d35e" stroke-width="4"/>
+                            <!-- 中间长者 -->
+                            <ellipse cx="205" cy="190" rx="26" ry="38" fill="#2a3d2e"/>
+                            <circle cx="205" cy="145" r="17" fill="#e8c9a8"/>
+                            <path d="M188 138 Q205 120 222 138" fill="#d9d9d9"/>
+                            <!-- 右侧说唱者 -->
+                            <ellipse cx="310" cy="185" rx="28" ry="40" fill="#8b5e3c"/>
+                            <circle cx="310" cy="140" r="17" fill="#e8c9a8"/>
+                            <path d="M293 132 Q310 112 327 132" fill="#3a2c24"/>
+                            <!-- 火塘/油灯 -->
+                            <ellipse cx="200" cy="232" rx="40" ry="10" fill="#1d1d1d"/>
+                            <path d="M200 210 Q190 195 200 185 Q210 195 200 210Z" fill="#f4a261"/>
+                        </g>
+                        <!-- 背景萨满挂饰 -->
+                        <path d="M320 45 L340 85 L300 85Z" fill="#c9a227" opacity="0.7"/>
+                        <path d="M90 45 L110 85 L70 85Z" fill="#2a9d8f" opacity="0.7"/>
+                    </svg>`,
+                "黑龙江": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-hlj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16222c"/><stop offset="1" stop-color="#2c3e50"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-hlj)"/>
+                        <!-- 萨满鹿角 -->
+                        <g stroke="#d4a373" stroke-width="8" fill="none" stroke-linecap="round">
+                            <path d="M190 95 Q160 45 130 35"/>
+                            <path d="M165 65 Q140 55 120 60"/>
+                            <path d="M210 95 Q240 45 270 35"/>
+                            <path d="M235 65 Q260 55 280 60"/>
+                        </g>
+                        <!-- 主说唱者 -->
+                        <ellipse cx="200" cy="185" rx="45" ry="55" fill="#4a2c2a"/>
+                        <circle cx="200" cy="120" r="28" fill="#e8c9a8"/>
+                        <path d="M172 115 Q200 80 228 115" fill="#1d1d1d"/>
+                        <path d="M185 108 L200 92 L215 108Z" fill="#c1121f"/>
+                        <!-- 两侧伴唱 -->
+                        <ellipse cx="95" cy="205" rx="35" ry="42" fill="#1f6f78"/>
+                        <circle cx="95" cy="150" r="20" fill="#e8c9a8"/>
+                        <ellipse cx="305" cy="205" rx="35" ry="42" fill="#1f6f78"/>
+                        <circle cx="305" cy="150" r="20" fill="#e8c9a8"/>
+                        <!-- 鱼皮鼓 -->
+                        <ellipse cx="275" cy="175" rx="35" ry="42" fill="#d9b382" opacity="0.9"/>
+                        <ellipse cx="275" cy="175" rx="28" ry="34" fill="#c49a6c"/>
+                        <!-- 鱼纹 -->
+                        <path d="M260 175 Q275 162 290 175 Q275 188 260 175Z" fill="#4a2c2a" opacity="0.5"/>
+                    </svg>`,
+                "上海": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e2d0"/><stop offset="1" stop-color="#c9b8a8"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-sh)"/>
+                        <!-- 屋檐 -->
+                        <path d="M30 80 Q200 15 370 80 L350 95 Q200 45 50 95Z" fill="#2c2622"/>
+                        <rect x="60" y="90" width="280" height="12" fill="#3b332c"/>
+                        <!-- 金龙 -->
+                        <path d="M80 170 Q140 110 200 150 Q260 190 320 130" stroke="#e9c46a" stroke-width="18" fill="none" stroke-linecap="round"/>
+                        <path d="M80 170 Q140 110 200 150 Q260 190 320 130" stroke="#d4a017" stroke-width="8" fill="none" stroke-dasharray="10 8"/>
+                        <!-- 龙头 -->
+                        <circle cx="320" cy="130" r="22" fill="#e9c46a"/>
+                        <circle cx="328" cy="124" r="4" fill="#1d1d1d"/>
+                        <path d="M330 140 Q345 145 350 160" stroke="#c1121f" stroke-width="4" fill="none"/>
+                        <!-- 舞龙人 -->
+                        <g fill="#c1121f">
+                            <circle cx="110" cy="195" r="10"/>
+                            <rect x="102" y="205" width="16" height="30" rx="4"/>
+                            <circle cx="160" cy="175" r="10"/>
+                            <rect x="152" y="185" width="16" height="30" rx="4"/>
+                            <circle cx="220" cy="175" r="10"/>
+                            <rect x="212" y="185" width="16" height="30" rx="4"/>
+                            <circle cx="275" cy="195" r="10"/>
+                            <rect x="267" y="205" width="16" height="30" rx="4"/>
+                        </g>
+                        <!-- 地面石板 -->
+                        <rect x="0" y="235" width="400" height="25" fill="#8a7a6a"/>
+                    </svg>`,
+                "江苏": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="400" height="260" fill="#f2e6d8"/>
+                        <rect x="20" y="20" width="360" height="220" fill="#faf3e8" stroke="#cbb9a6" stroke-width="2"/>
+                        <!-- 香包群 -->
+                        <g>
+                            <!-- 中央大香包 -->
+                            <circle cx="200" cy="130" r="55" fill="#c1121f"/>
+                            <circle cx="200" cy="130" r="45" fill="#a40e1a" stroke="#f4d35e" stroke-width="3" stroke-dasharray="6 4"/>
+                            <circle cx="200" cy="130" r="22" fill="#f4d35e"/>
+                            <circle cx="200" cy="130" r="12" fill="#e63946"/>
+                            <!-- 流苏 -->
+                            <path d="M200 185 L200 235" stroke="#c1121f" stroke-width="4"/>
+                            <path d="M185 235 L215 235" stroke="#f4d35e" stroke-width="5"/>
+                            <!-- 左侧莲花香包 -->
+                            <g transform="translate(95,135)">
+                                <path d="M0 30 Q-35 0 -15 -25 Q0 -10 0 10 Q0 -10 15 -25 Q35 0 0 30Z" fill="#f28482"/>
+                                <circle cx="0" cy="10" r="8" fill="#f6bd60"/>
+                            </g>
+                            <!-- 右侧如意香包 -->
+                            <g transform="translate(305,130)">
+                                <path d="M0 -35 Q30 -35 30 -5 Q30 25 0 40 Q-30 25 -30 -5 Q-30 -35 0 -35Z" fill="#2a9d8f"/>
+                                <circle cx="0" cy="0" r="14" fill="#f4d35e"/>
+                            </g>
+                        </g>
+                        <!-- 刺绣纹样装饰 -->
+                        <path d="M60 60 Q80 45 100 60" stroke="#c1121f" stroke-width="3" fill="none"/>
+                        <path d="M300 60 Q320 45 340 60" stroke="#2a9d8f" stroke-width="3" fill="none"/>
+                    </svg>`,
+                "浙江": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-zj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e4d4"/><stop offset="1" stop-color="#6b8e23"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-zj)"/>
+                        <!-- 远山 -->
+                        <path d="M0 120 Q80 60 160 110 Q240 70 320 115 Q360 95 400 120 L400 180 L0 180Z" fill="#4a6b3a" opacity="0.6"/>
+                        <!-- 茶山梯田 -->
+                        <path d="M0 160 Q100 140 200 160 Q300 180 400 155 L400 260 L0 260Z" fill="#3a5a2a"/>
+                        <path d="M0 190 Q100 175 200 190 Q300 205 400 185" stroke="#8a9a5b" stroke-width="6" fill="none"/>
+                        <path d="M0 220 Q100 208 200 220 Q300 232 400 215" stroke="#8a9a5b" stroke-width="6" fill="none"/>
+                        <!-- 铁锅 -->
+                        <ellipse cx="200" cy="185" rx="95" ry="35" fill="#2c2622"/>
+                        <ellipse cx="200" cy="178" rx="85" ry="28" fill="#3b332c"/>
+                        <!-- 茶叶 -->
+                        <g fill="#7cb342">
+                            <ellipse cx="160" cy="160" rx="16" ry="6" transform="rotate(-25 160 160)"/>
+                            <ellipse cx="190" cy="150" rx="18" ry="7" transform="rotate(15 190 150)"/>
+                            <ellipse cx="225" cy="155" rx="16" ry="6" transform="rotate(-10 225 155)"/>
+                            <ellipse cx="250" cy="168" rx="14" ry="6" transform="rotate(30 250 168)"/>
+                            <ellipse cx="175" cy="175" rx="15" ry="5" transform="rotate(5 175 175)"/>
+                            <ellipse cx="215" cy="172" rx="16" ry="6" transform="rotate(-20 215 172)"/>
+                        </g>
+                        <!-- 炒茶手 -->
+                        <path d="M80 130 Q120 110 150 145" stroke="#e8c9a8" stroke-width="18" fill="none" stroke-linecap="round"/>
+                        <path d="M320 130 Q280 110 250 145" stroke="#e8c9a8" stroke-width="18" fill="none" stroke-linecap="round"/>
+                        <!-- 热气 -->
+                        <path d="M170 130 Q165 110 175 95" stroke="#fff" stroke-width="3" fill="none" opacity="0.6"/>
+                        <path d="M210 125 Q215 105 205 90" stroke="#fff" stroke-width="3" fill="none" opacity="0.6"/>
+                    </svg>`,
+                "安徽": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-ah" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dce8e0"/><stop offset="1" stop-color="#7a9a7e"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-ah)"/>
+                        <!-- 黄山峰 -->
+                        <path d="M40 200 L130 80 L190 150 L250 70 L330 170 L380 200Z" fill="#4a6b5a" opacity="0.7"/>
+                        <path d="M130 80 L150 120 L110 120Z" fill="#fff" opacity="0.4"/>
+                        <path d="M250 70 L270 115 L230 115Z" fill="#fff" opacity="0.4"/>
+                        <!-- 云雾 -->
+                        <ellipse cx="120" cy="170" rx="90" ry="20" fill="rgba(255,255,255,0.6)"/>
+                        <ellipse cx="280" cy="180" rx="80" ry="18" fill="rgba(255,255,255,0.5)"/>
+                        <!-- 茶芽特写 -->
+                        <g transform="translate(200,195)">
+                            <path d="M0 0 Q-15 -45 -5 -70 Q5 -45 0 0Z" fill="#8bc34a"/>
+                            <path d="M0 0 Q15 -40 25 -60 Q10 -35 0 0Z" fill="#7cb342"/>
+                            <path d="M0 0 Q-25 -30 -35 -45 Q-18 -25 0 0Z" fill="#689f38"/>
+                            <circle cx="-5" cy="-72" r="4" fill="#f4d35e"/>
+                        </g>
+                    </svg>`,
+                "福建": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-fj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c1e16"/><stop offset="1" stop-color="#4a2c1e"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-fj)"/>
+                        <!-- 戏台框 -->
+                        <rect x="40" y="25" width="320" height="200" fill="#3a2418" stroke="#c9a227" stroke-width="3"/>
+                        <!-- 提线 -->
+                        <g stroke="#d9b382" stroke-width="1.5" opacity="0.8">
+                            <line x1="120" y1="25" x2="150" y2="120"/>
+                            <line x1="160" y1="25" x2="180" y2="110"/>
+                            <line x1="200" y1="25" x2="200" y2="100"/>
+                            <line x1="240" y1="25" x2="220" y2="110"/>
+                            <line x1="280" y1="25" x2="250" y2="120"/>
+                        </g>
+                        <!-- 木偶1 -->
+                        <g transform="translate(160,150)">
+                            <ellipse cx="0" cy="20" rx="24" ry="42" fill="#c1121f"/>
+                            <circle cx="0" cy="-30" r="18" fill="#f4d35e"/>
+                            <path d="M-18 -44 Q0 -68 18 -44" stroke="#2a9d8f" stroke-width="5" fill="none"/>
+                            <circle cx="-7" cy="-32" r="3" fill="#111"/>
+                            <circle cx="7" cy="-32" r="3" fill="#111"/>
+                            <path d="M-24 0 L-48 20 M24 0 L48 20" stroke="#c1121f" stroke-width="6"/>
+                        </g>
+                        <!-- 木偶2 -->
+                        <g transform="translate(245,150)">
+                            <ellipse cx="0" cy="20" rx="22" ry="40" fill="#2a9d8f"/>
+                            <circle cx="0" cy="-30" r="17" fill="#f4d35e"/>
+                            <path d="M-16 -43 Q0 -66 16 -43" stroke="#e63946" stroke-width="5" fill="none"/>
+                            <circle cx="-6" cy="-32" r="3" fill="#111"/>
+                            <circle cx="6" cy="-32" r="3" fill="#111"/>
+                            <path d="M-22 0 L-44 18 M22 0 L44 18" stroke="#2a9d8f" stroke-width="6"/>
+                        </g>
+                        <!-- 幕布 -->
+                        <path d="M40 225 L360 225 L340 245 L60 245Z" fill="#7a1f1f"/>
+                    </svg>`,
+                "江西": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="bg-jx" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#8a5a3a"/><stop offset="1" stop-color="#2c1a10"/></radialGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-jx)"/>
+                        <!-- 傩舞面具 -->
+                        <ellipse cx="200" cy="130" rx="60" ry="72" fill="#d4a017"/>
+                        <path d="M150 95 Q200 60 250 95 Q225 85 200 95 Q175 85 150 95Z" fill="#8a5a1a"/>
+                        <circle cx="174" cy="120" r="11" fill="#fff"/>
+                        <circle cx="226" cy="120" r="11" fill="#fff"/>
+                        <circle cx="174" cy="120" r="5" fill="#111"/>
+                        <circle cx="226" cy="120" r="5" fill="#111"/>
+                        <!-- 獠牙 -->
+                        <path d="M180 158 L186 180 L192 158Z" fill="#fff"/>
+                        <path d="M208 158 L214 180 L220 158Z" fill="#fff"/>
+                        <path d="M165 155 Q200 175 235 155" stroke="#8a1a1a" stroke-width="4" fill="none"/>
+                        <!-- 头饰 -->
+                        <path d="M200 60 Q180 20 150 30" stroke="#e63946" stroke-width="5" fill="none"/>
+                        <path d="M200 60 Q220 20 250 30" stroke="#2a9d8f" stroke-width="5" fill="none"/>
+                        <!-- 锣鼓 -->
+                        <circle cx="90" cy="190" r="28" fill="#c9a227" stroke="#8a5a1a" stroke-width="4"/>
+                        <circle cx="90" cy="190" r="10" fill="#8a5a1a"/>
+                        <circle cx="310" cy="190" r="28" fill="#c9a227" stroke="#8a5a1a" stroke-width="4"/>
+                        <circle cx="310" cy="190" r="10" fill="#8a5a1a"/>
+                    </svg>`,
+                "山东": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-sd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7c4d4"/><stop offset="1" stop-color="#e9e2d0"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-sd)"/>
+                        <!-- 云 -->
+                        <ellipse cx="90" cy="55" rx="50" ry="16" fill="rgba(255,255,255,0.7)"/>
+                        <ellipse cx="300" cy="45" rx="60" ry="18" fill="rgba(255,255,255,0.6)"/>
+                        <!-- 风筝沙燕 -->
+                        <g transform="translate(200,135)">
+                            <path d="M0 -80 Q60 -40 70 10 Q40 -5 0 35 Q-40 -5 -70 10 Q-60 -40 0 -80Z" fill="#e63946"/>
+                            <path d="M0 -80 Q30 -40 35 0 Q15 -10 0 20 Q-15 -10 -35 0 Q-30 -40 0 -80Z" fill="#f4d35e"/>
+                            <circle cx="0" cy="-40" r="12" fill="#1d3557"/>
+                            <circle cx="-5" cy="-42" r="3" fill="#fff"/>
+                            <circle cx="5" cy="-42" r="3" fill="#fff"/>
+                            <!-- 燕尾 -->
+                            <path d="M-15 35 L-45 95 L-10 70 L0 35 L10 70 L45 95 L15 35Z" fill="#2a9d8f"/>
+                        </g>
+                        <!-- 风筝线 -->
+                        <path d="M200 55 Q150 120 80 200" stroke="#5a3e2e" stroke-width="1.5" fill="none"/>
+                        <path d="M200 55 Q260 120 330 190" stroke="#5a3e2e" stroke-width="1.5" fill="none"/>
+                    </svg>`,
+                "河南": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-hn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e4d4"/><stop offset="1" stop-color="#8a9a5b"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-hn)"/>
+                        <!-- 茶山 -->
+                        <path d="M0 140 Q100 100 200 130 Q300 160 400 120 L400 260 L0 260Z" fill="#5a7a3a"/>
+                        <path d="M0 170 Q100 145 200 170 Q300 195 400 160" stroke="#8a9a5b" stroke-width="8" fill="none"/>
+                        <path d="M0 205 Q100 185 200 205 Q300 225 400 195" stroke="#8a9a5b" stroke-width="8" fill="none"/>
+                        <!-- 毛尖茶芽 -->
+                        <g transform="translate(200,110)">
+                            <path d="M0 60 Q-10 10 -5 -30 Q5 10 0 60Z" fill="#8bc34a"/>
+                            <path d="M0 60 Q15 15 25 -15 Q10 20 0 60Z" fill="#7cb342"/>
+                            <path d="M0 60 Q-20 20 -30 -10 Q-12 25 0 60Z" fill="#689f38"/>
+                            <circle cx="-5" cy="-32" r="5" fill="#f4d35e"/>
+                        </g>
+                    </svg>`,
+                "湖北": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f0e0"/><stop offset="1" stop-color="#7a9a6e"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-hb)"/>
+                        <!-- 蒸青茶灶 -->
+                        <rect x="110" y="150" width="180" height="70" rx="8" fill="#5a3e2e"/>
+                        <ellipse cx="200" cy="150" rx="80" ry="20" fill="#3b2c1e"/>
+                        <!-- 蒸汽 -->
+                        <path d="M160 145 Q155 100 170 75" stroke="#fff" stroke-width="6" fill="none" opacity="0.7"/>
+                        <path d="M200 140 Q205 95 195 68" stroke="#fff" stroke-width="6" fill="none" opacity="0.7"/>
+                        <path d="M240 145 Q245 100 230 75" stroke="#fff" stroke-width="6" fill="none" opacity="0.7"/>
+                        <!-- 松针形茶叶 -->
+                        <g fill="#2e7d32">
+                            <line x1="180" y1="150" x2="175" y2="110" stroke="#2e7d32" stroke-width="3"/>
+                            <line x1="195" y1="148" x2="195" y2="105" stroke="#2e7d32" stroke-width="3"/>
+                            <line x1="210" y1="148" x2="215" y2="108" stroke="#2e7d32" stroke-width="3"/>
+                            <line x1="225" y1="150" x2="230" y2="115" stroke="#2e7d32" stroke-width="3"/>
+                        </g>
+                        <!-- 玉露茶碗 -->
+                        <path d="M290 205 Q310 240 330 205Z" fill="#f4f4f4" stroke="#c9b38c" stroke-width="2"/>
+                        <ellipse cx="310" cy="205" rx="22" ry="7" fill="#a5d6a7"/>
+                    </svg>`,
+                "湖南": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-hn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dcc9"/><stop offset="1" stop-color="#8a6e4b"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-hn2)"/>
+                        <!-- 千两茶柱 -->
+                        <g transform="translate(200,140)">
+                            <rect x="-50" y="-80" width="100" height="160" rx="30" fill="#3b2c1e"/>
+                            <!-- 竹篾捆扎 -->
+                            <line x1="-50" y1="-50" x2="50" y2="-50" stroke="#c9a227" stroke-width="4"/>
+                            <line x1="-50" y1="-15" x2="50" y2="-15" stroke="#c9a227" stroke-width="4"/>
+                            <line x1="-50" y1="20" x2="50" y2="20" stroke="#c9a227" stroke-width="4"/>
+                            <line x1="-50" y1="55" x2="50" y2="55" stroke="#c9a227" stroke-width="4"/>
+                            <!-- 茶字 -->
+                            <text x="0" y="8" text-anchor="middle" font-size="24" fill="#e9c46a" font-family="KaiTi, serif">茶</text>
+                        </g>
+                        <!-- 日晒夜露光效 -->
+                        <circle cx="310" cy="50" r="28" fill="#f4d35e" opacity="0.6"/>
+                        <path d="M0 220 Q200 190 400 220 L400 260 L0 260Z" fill="#3b2c1e" opacity="0.4"/>
+                    </svg>`,
+                "广东": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a1e1e"/><stop offset="1" stop-color="#2c0a0a"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-gd)"/>
+                        <!-- 凤冠 -->
+                        <path d="M130 110 Q200 20 270 110 L255 120 Q200 60 145 120Z" fill="#f4d35e"/>
+                        <circle cx="200" cy="42" r="12" fill="#e63946"/>
+                        <circle cx="170" cy="55" r="7" fill="#2a9d8f"/>
+                        <circle cx="230" cy="55" r="7" fill="#2a9d8f"/>
+                        <circle cx="145" cy="80" r="6" fill="#fff"/>
+                        <circle cx="255" cy="80" r="6" fill="#fff"/>
+                        <!-- 脸 -->
+                        <ellipse cx="200" cy="145" rx="46" ry="54" fill="#f7e3cf"/>
+                        <ellipse cx="178" cy="138" rx="8" ry="4" fill="#1d1d1d"/>
+                        <ellipse cx="222" cy="138" rx="8" ry="4" fill="#1d1d1d"/>
+                        <path d="M190 168 Q200 176 210 168" stroke="#c1121f" stroke-width="4" fill="none"/>
+                        <!-- 霞帔 -->
+                        <path d="M110 250 Q200 180 290 250Z" fill="#c1121f"/>
+                        <path d="M135 250 Q200 200 265 250" stroke="#f4d35e" stroke-width="4" fill="none"/>
+                        <path d="M160 250 L200 205 L240 250" stroke="#2a9d8f" stroke-width="3" fill="none"/>
+                    </svg>`,
+                "广西": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-gx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9cbb8"/><stop offset="1" stop-color="#6b4e2e"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-gx)"/>
+                        <!-- 茶箩 -->
+                        <path d="M120 90 Q200 60 280 90 L260 210 Q200 230 140 210Z" fill="#c9a227" stroke="#8a6e3c" stroke-width="3"/>
+                        <!-- 编织纹 -->
+                        <g stroke="#8a6e3c" stroke-width="2" opacity="0.6">
+                            <line x1="130" y1="120" x2="270" y2="120"/>
+                            <line x1="135" y1="145" x2="265" y2="145"/>
+                            <line x1="138" y1="170" x2="262" y2="170"/>
+                            <line x1="141" y1="195" x2="259" y2="195"/>
+                            <line x1="160" y1="85" x2="150" y2="215"/>
+                            <line x1="185" y1="78" x2="180" y2="220"/>
+                            <line x1="215" y1="78" x2="220" y2="220"/>
+                            <line x1="240" y1="85" x2="250" y2="215"/>
+                        </g>
+                        <!-- 茶叶堆 -->
+                        <ellipse cx="200" cy="90" rx="60" ry="18" fill="#3b2c1e"/>
+                        <circle cx="180" cy="85" r="4" fill="#6b8e23"/>
+                        <circle cx="205" cy="82" r="4" fill="#6b8e23"/>
+                        <circle cx="225" cy="88" r="4" fill="#6b8e23"/>
+                        <!-- 茶汤 -->
+                        <ellipse cx="320" cy="185" rx="40" ry="18" fill="#f4a261" stroke="#8a6e3c" stroke-width="3"/>
+                    </svg>`,
+                "海南": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-hn3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dcc9"/><stop offset="1" stop-color="#8a6e4b"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-hn3)"/>
+                        <!-- 泥条盘筑陶器 -->
+                        <path d="M140 80 Q200 60 260 80 L280 200 Q200 230 120 200Z" fill="#a45a3a"/>
+                        <!-- 泥条横纹 -->
+                        <g stroke="#7a3e24" stroke-width="3" fill="none" opacity="0.7">
+                            <path d="M135 110 Q200 95 265 110"/>
+                            <path d="M130 135 Q200 120 270 135"/>
+                            <path d="M126 160 Q200 145 274 160"/>
+                            <path d="M123 185 Q200 170 277 185"/>
+                        </g>
+                        <!-- 露天堆烧火堆 -->
+                        <path d="M160 225 Q180 195 200 220 Q220 195 240 225Z" fill="#e63946"/>
+                        <path d="M175 225 Q190 205 205 225 Q220 205 230 225Z" fill="#f4a261"/>
+                        <circle cx="200" cy="215" r="8" fill="#f4d35e" opacity="0.8"/>
+                    </svg>`,
+                "重庆": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="400" height="260" fill="#f2e6d8"/>
+                        <rect x="20" y="20" width="360" height="220" fill="#faf3e8" stroke="#cbb9a6" stroke-width="2"/>
+                        <!-- 绣绷 -->
+                        <circle cx="200" cy="130" r="85" fill="none" stroke="#8a6e4b" stroke-width="10"/>
+                        <circle cx="200" cy="130" r="75" fill="#f8f1e4"/>
+                        <!-- 芙蓉鲤鱼 -->
+                        <path d="M150 150 Q200 110 250 150 Q200 175 150 150Z" fill="#e63946"/>
+                        <path d="M150 150 Q130 130 120 145 Q135 155 150 150Z" fill="#e63946"/>
+                        <circle cx="235" cy="142" r="4" fill="#fff"/>
+                        <circle cx="235" cy="142" r="2" fill="#111"/>
+                        <!-- 芙蓉花 -->
+                        <g transform="translate(160,95)">
+                            <ellipse cx="0" cy="0" rx="20" ry="14" fill="#f28482"/>
+                            <ellipse cx="0" cy="-6" rx="12" ry="10" fill="#f6bd60"/>
+                        </g>
+                        <!-- 绣针丝线 -->
+                        <line x1="280" y1="80" x2="230" y2="130" stroke="#c9b38c" stroke-width="2"/>
+                        <path d="M280 80 Q310 100 320 80" stroke="#c1121f" stroke-width="1.5" fill="none"/>
+                    </svg>`,
+                "四川": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="400" height="260" fill="#f2e6d8"/>
+                        <rect x="20" y="20" width="360" height="220" fill="#faf3e8" stroke="#cbb9a6" stroke-width="2"/>
+                        <!-- 绣绷 -->
+                        <circle cx="200" cy="130" r="85" fill="none" stroke="#8a6e4b" stroke-width="10"/>
+                        <circle cx="200" cy="130" r="75" fill="#f8f1e4"/>
+                        <!-- 熊猫 -->
+                        <g transform="translate(200,135)">
+                            <ellipse cx="0" cy="15" rx="40" ry="38" fill="#fff"/>
+                            <circle cx="0" cy="-25" r="30" fill="#fff"/>
+                            <circle cx="-28" cy="-52" r="12" fill="#1d1d1d"/>
+                            <circle cx="28" cy="-52" r="12" fill="#1d1d1d"/>
+                            <ellipse cx="-12" cy="-28" rx="10" ry="12" fill="#1d1d1d"/>
+                            <ellipse cx="12" cy="-28" rx="10" ry="12" fill="#1d1d1d"/>
+                            <ellipse cx="-12" cy="-28" rx="4" ry="5" fill="#fff"/>
+                            <ellipse cx="12" cy="-28" rx="4" ry="5" fill="#fff"/>
+                            <ellipse cx="0" cy="-15" rx="6" ry="4" fill="#1d1d1d"/>
+                            <!-- 竹叶 -->
+                            <path d="M-55 10 Q-75 -10 -65 -35" stroke="#2a9d8f" stroke-width="3" fill="none"/>
+                            <path d="M-62 -10 Q-80 -15 -85 -5" fill="#2a9d8f"/>
+                            <path d="M-60 -22 Q-78 -28 -80 -18" fill="#2a9d8f"/>
+                        </g>
+                    </svg>`,
+                "贵州": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-gz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2622"/><stop offset="1" stop-color="#4a2c2a"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-gz)"/>
+                        <!-- 苗族银饰与绣片 -->
+                        <circle cx="200" cy="135" r="80" fill="#c1121f"/>
+                        <circle cx="200" cy="135" r="68" fill="none" stroke="#f4d35e" stroke-width="3" stroke-dasharray="8 5"/>
+                        <!-- 蝴蝶妈妈纹样 -->
+                        <g transform="translate(200,135)">
+                            <path d="M0 0 Q-45 -35 -35 -60 Q-10 -40 0 0Z" fill="#f4d35e"/>
+                            <path d="M0 0 Q45 -35 35 -60 Q10 -40 0 0Z" fill="#f4d35e"/>
+                            <path d="M0 0 Q-40 35 -30 55 Q-5 35 0 0Z" fill="#2a9d8f"/>
+                            <path d="M0 0 Q40 35 30 55 Q5 35 0 0Z" fill="#2a9d8f"/>
+                            <ellipse cx="0" cy="0" rx="6" ry="18" fill="#1d1d1d"/>
+                            <circle cx="0" cy="-20" r="6" fill="#c9a227"/>
+                        </g>
+                        <!-- 银饰 -->
+                        <g fill="#e0e0e0">
+                            <circle cx="200" cy="42" r="10"/>
+                            <circle cx="170" cy="52" r="6"/>
+                            <circle cx="230" cy="52" r="6"/>
+                            <circle cx="148" cy="70" r="5"/>
+                            <circle cx="252" cy="70" r="5"/>
+                        </g>
+                    </svg>`,
+                "云南": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-yn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dcc9"/><stop offset="1" stop-color="#7a6e4b"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-yn)"/>
+                        <!-- 普洱茶饼 -->
+                        <circle cx="200" cy="135" r="85" fill="#5a3e2e" stroke="#3b2c1e" stroke-width="6"/>
+                        <circle cx="200" cy="135" r="68" fill="#6b4e2e"/>
+                        <circle cx="200" cy="135" r="45" fill="none" stroke="#c9a227" stroke-width="2" stroke-dasharray="5 4"/>
+                        <text x="200" y="145" text-anchor="middle" font-size="26" fill="#e9c46a" font-family="KaiTi, serif">普</text>
+                        <!-- 蒸压蒸汽 -->
+                        <path d="M140 60 Q130 35 145 18" stroke="#fff" stroke-width="4" fill="none" opacity="0.6"/>
+                        <path d="M200 50 Q195 25 205 10" stroke="#fff" stroke-width="4" fill="none" opacity="0.6"/>
+                        <path d="M260 60 Q270 35 255 18" stroke="#fff" stroke-width="4" fill="none" opacity="0.6"/>
+                    </svg>`,
+                "西藏": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-xz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3e50"/><stop offset="1" stop-color="#4a5d6e"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-xz)"/>
+                        <!-- 热巴舞者 -->
+                        <g transform="translate(200,140)">
+                            <ellipse cx="0" cy="30" rx="42" ry="52" fill="#c1121f"/>
+                            <circle cx="0" cy="-35" r="24" fill="#e8c9a8"/>
+                            <path d="M-22 -42 Q0 -70 22 -42" fill="#1d1d1d"/>
+                            <!-- 铃鼓 -->
+                            <circle cx="-55" cy="10" r="28" fill="#f4d35e" stroke="#8a5e1f" stroke-width="4"/>
+                            <circle cx="55" cy="10" r="28" fill="#f4d35e" stroke="#8a5e1f" stroke-width="4"/>
+                            <!-- 飘带 -->
+                            <path d="M-42 30 Q-70 70 -50 100" stroke="#2a9d8f" stroke-width="6" fill="none"/>
+                            <path d="M42 30 Q70 70 50 100" stroke="#2a9d8f" stroke-width="6" fill="none"/>
+                        </g>
+                        <!-- 舞动轨迹 -->
+                        <path d="M80 200 Q140 170 200 200 Q260 230 320 200" stroke="#e9c46a" stroke-width="2" fill="none" opacity="0.6" stroke-dasharray="6 6"/>
+                    </svg>`,
+                "陕西": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="400" height="260" fill="#f2e6d8"/>
+                        <rect x="20" y="20" width="360" height="220" fill="#faf3e8" stroke="#cbb9a6" stroke-width="2"/>
+                        <!-- 虎头挂片 -->
+                        <g transform="translate(200,135)">
+                            <ellipse cx="0" cy="0" rx="80" ry="72" fill="#f4d35e"/>
+                            <path d="M-70 -30 Q-85 -55 -60 -60 Q-45 -45 -50 -25Z" fill="#1d1d1d"/>
+                            <path d="M70 -30 Q85 -55 60 -60 Q45 -45 50 -25Z" fill="#1d1d1d"/>
+                            <!-- 虎纹 -->
+                            <path d="M-40 -45 L-30 -20 M0 -55 L0 -25 M40 -45 L30 -20" stroke="#1d1d1d" stroke-width="5"/>
+                            <circle cx="-30" cy="-5" r="12" fill="#fff"/>
+                            <circle cx="30" cy="-5" r="12" fill="#fff"/>
+                            <circle cx="-30" cy="-5" r="6" fill="#1d1d1d"/>
+                            <circle cx="30" cy="-5" r="6" fill="#1d1d1d"/>
+                            <path d="M-15 25 Q0 45 15 25 Q0 35 -15 25Z" fill="#c1121f"/>
+                            <!-- 牡丹纹 -->
+                            <circle cx="-55" cy="30" r="14" fill="#e63946"/>
+                            <circle cx="55" cy="30" r="14" fill="#e63946"/>
+                            <circle cx="-55" cy="30" r="6" fill="#f6bd60"/>
+                            <circle cx="55" cy="30" r="6" fill="#f6bd60"/>
+                        </g>
+                    </svg>`,
+                "甘肃": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="bg-gs" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#fff3d6"/><stop offset="1" stop-color="#3a2c24"/></radialGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-gs)"/>
+                        <!-- 皮影幕 -->
+                        <rect x="100" y="30" width="200" height="180" fill="rgba(255,248,225,0.75)" stroke="#5a3e2e" stroke-width="4"/>
+                        <!-- 牛皮影人 -->
+                        <g transform="translate(200,130)">
+                            <ellipse cx="0" cy="10" rx="28" ry="48" fill="#8b4513" opacity="0.9"/>
+                            <circle cx="0" cy="-42" r="20" fill="#d4a017" opacity="0.95"/>
+                            <path d="M-18 -58 Q0 -85 18 -58" stroke="#c1121f" stroke-width="6" fill="none"/>
+                            <path d="M-28 -10 L-60 15 M28 -10 L60 15" stroke="#8b4513" stroke-width="6"/>
+                            <!-- 渔鼓简板 -->
+                            <rect x="-70" y="60" width="30" height="8" rx="3" fill="#5a3e2e"/>
+                            <rect x="40" y="60" width="30" height="8" rx="3" fill="#5a3e2e"/>
+                        </g>
+                    </svg>`,
+                "青海": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-qh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c1e16"/><stop offset="1" stop-color="#5a3e2e"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-qh)"/>
+                        <!-- 唐卡画框 -->
+                        <rect x="60" y="25" width="280" height="210" fill="#8a1a1a" stroke="#f4d35e" stroke-width="6"/>
+                        <rect x="80" y="45" width="240" height="170" fill="#1d3557"/>
+                        <!-- 唐卡主尊光背 -->
+                        <circle cx="200" cy="130" r="70" fill="#f4d35e" opacity="0.25"/>
+                        <circle cx="200" cy="130" r="55" fill="#e9c46a" opacity="0.35"/>
+                        <!-- 佛像剪影 -->
+                        <ellipse cx="200" cy="140" rx="32" ry="42" fill="#f4d35e"/>
+                        <circle cx="200" cy="88" r="22" fill="#f4d35e"/>
+                        <path d="M178 84 Q200 58 222 84" fill="#1d3557"/>
+                        <!-- 矿物颜料笔 -->
+                        <path d="M290 190 L250 150" stroke="#c9b38c" stroke-width="4"/>
+                        <path d="M250 150 L240 160 L245 145Z" fill="#c1121f"/>
+                        <!-- 莲花座 -->
+                        <path d="M150 190 Q200 165 250 190 Q200 205 150 190Z" fill="#e63946"/>
+                    </svg>`,
+                "宁夏": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-nx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dcc9"/><stop offset="1" stop-color="#8a6e4b"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-nx)"/>
+                        <!-- 口弦 -->
+                        <g transform="translate(140,130)">
+                            <path d="M-50 0 Q0 -30 50 0 Q0 30 -50 0Z" fill="#c9a227" stroke="#8a5e1f" stroke-width="3"/>
+                            <line x1="-30" y1="0" x2="30" y2="0" stroke="#5a3e2e" stroke-width="3"/>
+                            <circle cx="0" cy="0" r="8" fill="#e63946"/>
+                        </g>
+                        <!-- 泥哇呜 -->
+                        <g transform="translate(270,140)">
+                            <ellipse cx="0" cy="0" rx="38" ry="45" fill="#a45a3a"/>
+                            <circle cx="0" cy="-25" r="12" fill="#5a3e2e"/>
+                            <circle cx="-12" cy="5" r="5" fill="#5a3e2e"/>
+                            <circle cx="12" cy="5" r="5" fill="#5a3e2e"/>
+                            <circle cx="0" cy="20" r="5" fill="#5a3e2e"/>
+                        </g>
+                        <!-- 音符 -->
+                        <path d="M110 60 Q120 45 130 60" stroke="#c1121f" stroke-width="3" fill="none"/>
+                        <path d="M300 55 Q310 40 320 55" stroke="#2a9d8f" stroke-width="3" fill="none"/>
+                    </svg>`,
+                "新疆": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-xj" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b382"/><stop offset="1" stop-color="#5a3e2e"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-xj)"/>
+                        <!-- 十二木卡姆手鼓 -->
+                        <circle cx="200" cy="130" r="85" fill="#c9a227" stroke="#5a3e2e" stroke-width="8"/>
+                        <circle cx="200" cy="130" r="68" fill="#e9dcc9"/>
+                        <!-- 手鼓纹饰 -->
+                        <circle cx="200" cy="130" r="50" fill="none" stroke="#c1121f" stroke-width="3" stroke-dasharray="6 6"/>
+                        <!-- 舞者 -->
+                        <g transform="translate(200,130)">
+                            <ellipse cx="0" cy="15" rx="28" ry="42" fill="#c1121f"/>
+                            <circle cx="0" cy="-30" r="18" fill="#e8c9a8"/>
+                            <path d="M-18 -38 Q0 -60 18 -38" fill="#1d1d1d"/>
+                            <!-- 手臂舞姿 -->
+                            <path d="M-28 0 Q-55 -20 -45 -45" stroke="#e8c9a8" stroke-width="8" fill="none" stroke-linecap="round"/>
+                            <path d="M28 0 Q55 -20 45 -45" stroke="#e8c9a8" stroke-width="8" fill="none" stroke-linecap="round"/>
+                        </g>
+                        <!-- 手鼓两侧 -->
+                        <circle cx="80" cy="180" r="28" fill="#f4d35e" stroke="#8a5e1f" stroke-width="4"/>
+                        <circle cx="320" cy="180" r="28" fill="#f4d35e" stroke="#8a5e1f" stroke-width="4"/>
+                    </svg>`,
+                "香港": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-hk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a1e1e"/><stop offset="1" stop-color="#2c0a0a"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-hk)"/>
+                        <!-- 戏棚竹架 -->
+                        <path d="M40 220 L60 60 L340 60 L360 220" stroke="#c9a227" stroke-width="4" fill="none"/>
+                        <line x1="60" y1="60" x2="340" y2="60" stroke="#c9a227" stroke-width="6"/>
+                        <line x1="80" y1="60" x2="80" y2="220" stroke="#c9a227" stroke-width="3"/>
+                        <line x1="320" y1="60" x2="320" y2="220" stroke="#c9a227" stroke-width="3"/>
+                        <!-- 戏台红幕 -->
+                        <path d="M100 90 Q200 60 300 90 L290 200 L110 200Z" fill="#7a1f1f"/>
+                        <path d="M120 100 Q200 80 280 100 L275 190 L125 190Z" fill="#c1121f"/>
+                        <!-- 粤剧人物剪影 -->
+                        <g transform="translate(200,150)">
+                            <ellipse cx="0" cy="0" rx="28" ry="40" fill="#f4d35e"/>
+                            <circle cx="0" cy="-42" r="18" fill="#e8c9a8"/>
+                            <path d="M-18 -48 Q0 -72 18 -48" stroke="#2a9d8f" stroke-width="5" fill="none"/>
+                        </g>
+                    </svg>`,
+                "澳门": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-mo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3e50"/><stop offset="1" stop-color="#5a3e2e"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-mo)"/>
+                        <!-- 曲艺社舞台 -->
+                        <rect x="50" y="50" width="300" height="150" fill="#3a2418" stroke="#c9a227" stroke-width="3"/>
+                        <!-- 两位粤剧票友 -->
+                        <g transform="translate(150,145)">
+                            <ellipse cx="0" cy="10" rx="26" ry="42" fill="#c1121f"/>
+                            <circle cx="0" cy="-30" r="17" fill="#e8c9a8"/>
+                            <path d="M-16 -38 Q0 -60 16 -38" stroke="#f4d35e" stroke-width="4" fill="none"/>
+                        </g>
+                        <g transform="translate(250,145)">
+                            <ellipse cx="0" cy="10" rx="26" ry="42" fill="#2a9d8f"/>
+                            <circle cx="0" cy="-30" r="17" fill="#e8c9a8"/>
+                            <path d="M-16 -38 Q0 -60 16 -38" stroke="#f4d35e" stroke-width="4" fill="none"/>
+                        </g>
+                        <!-- 折扇 -->
+                        <g transform="translate(300,120) rotate(-15)">
+                            <path d="M0 0 L-35 -45 A55 55 0 0 1 35 -45 Z" fill="#f4d35e"/>
+                        </g>
+                        <!-- 观众剪影 -->
+                        <path d="M50 230 Q200 200 350 230" stroke="#c9a227" stroke-width="2" fill="none" opacity="0.5"/>
+                    </svg>`,
+                "台湾": `
+                    <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bg-tw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a7c9b"/><stop offset="1" stop-color="#2c3e50"/></linearGradient>
+                        </defs>
+                        <rect width="400" height="260" fill="url(#bg-tw)"/>
+                        <!-- 戏台 -->
+                        <path d="M40 80 Q200 30 360 80 L340 95 Q200 55 60 95Z" fill="#c9a227"/>
+                        <rect x="60" y="90" width="280" height="140" fill="#3a2418" stroke="#8a5e1f" stroke-width="3"/>
+                        <!-- 歌仔戏人物 -->
+                        <g transform="translate(160,160)">
+                            <ellipse cx="0" cy="10" rx="28" ry="42" fill="#e63946"/>
+                            <circle cx="0" cy="-30" r="18" fill="#f7e3cf"/>
+                            <path d="M-18 -38 Q0 -62 18 -38" fill="#1d1d1d"/>
+                            <path d="M-22 0 L-48 25 M22 0 L48 25" stroke="#e63946" stroke-width="6"/>
+                        </g>
+                        <g transform="translate(240,160)">
+                            <ellipse cx="0" cy="10" rx="28" ry="42" fill="#2a9d8f"/>
+                            <circle cx="0" cy="-30" r="18" fill="#f7e3cf"/>
+                            <path d="M-18 -38 Q0 -62 18 -38" fill="#1d1d1d"/>
+                            <path d="M-22 0 L-48 25 M22 0 L48 25" stroke="#2a9d8f" stroke-width="6"/>
+                        </g>
+                        <!-- 哭调七字调音符 -->
+                        <path d="M100 60 Q110 45 120 60" stroke="#f4d35e" stroke-width="3" fill="none"/>
+                        <path d="M280 55 Q290 40 300 55" stroke="#f4d35e" stroke-width="3" fill="none"/>
+                    </svg>`
+            };
+            return arts[province] || `<svg viewBox="0 0 400 260"><rect width="400" height="260" fill="#d9cdbf"/></svg>`;
+        }
+
+        // ========== 各省非遗数据 ==========
+        const heritageData = {
+            "北京": {
+                name: "京剧",
+                desc: "京剧又称平剧、京戏，是中国影响最大的戏曲剧种，分布地以北京为中心，遍及全国。京剧以历史故事为主要演出内容，融合唱、念、做、打，行当分为生、旦、净、丑，脸谱与服饰极具象征意味。清乾隆年间四大徽班进京，与汉调艺人合作，吸收昆曲、秦腔等养分，逐渐形成京剧。",
+                status: "传承现状：全国现有京剧专业院团数十个，中国戏曲学院等院校持续培养人才。创新方面，京剧元素被融入流行音乐、影视配乐及文创设计，小剧场京剧与线上直播演出拓展了年轻受众。"
+            },
+            "天津": {
+                name: "杨柳青木版年画",
+                desc: "杨柳青木版年画发源于天津市西青区杨柳青镇，兴于明末，盛于清中叶。其制作采用木版水印与手工彩绘相结合，题材涵盖门神、戏曲故事、民俗生活、吉祥图案，构图饱满，色彩明快，寓意吉祥。",
+                status: "传承现状：杨柳青画社为国家级非遗保护单位，仍有传承人坚持刻版与彩绘。创新方面，年画元素被应用于春节文创礼盒、手机壁纸及动画短片，与电商平台合作推出联名产品。"
+            },
+            "河北": {
+                name: "蔚县剪纸",
+                desc: "蔚县剪纸又称“窗花”，流行于河北省蔚县，至今已有二百余年历史。其独特之处在于以刻刀雕刻代替剪刀剪裁，一次可刻数十张，再辅以点染着色，色彩鲜艳浓烈，构图饱满，题材多为花卉、戏曲人物、吉祥纹样。",
+                status: "传承现状：蔚县现有剪纸艺人数百名，剪纸产业成为当地特色经济。创新方面，剪纸纹样被用于服装印花、包装设计及文旅纪念品，部分艺人尝试将剪纸与光影装置结合。"
+            },
+            "山西": {
+                name: "傩舞（寿阳傩舞）",
+                desc: "傩舞是传统社会具有祭祀礼仪性质的原始舞蹈，以驱瘟逐疫、祈求平安为主要目的。山西省寿阳县的傩舞表演者头戴面具，呼喊着赶逐，动作古朴粗犷，保留了浓厚的原始宗教气息，是研究北方傩文化的重要活态样本。",
+                status: "传承现状：寿阳傩舞已列入国家级非遗名录，当地文化馆组织定期展演。创新方面，傩舞面具元素被引入文创设计，部分舞蹈片段被改编为舞台化表演，进入旅游演艺市场。"
+            },
+            "内蒙古": {
+                name: "蒙古族长调民歌",
+                desc: "蒙古族长调民歌是蒙古族牧民在草原生活中创造的一种独特歌唱形式，旋律悠长舒缓，节奏自由，内容多描绘草原、骏马、思乡与爱情。长调演唱运用特殊的喉音技巧，具有极高的音乐人类学价值。",
+                status: "传承现状：内蒙古各地设有长调传承基地，代表性传承人收徒授艺。创新方面，长调与交响乐、流行音乐融合演出，部分曲目被用于影视配乐和世界音乐专辑。"
+            },
+            "辽宁": {
+                name: "复州皮影戏",
+                desc: "复州皮影戏流传于辽宁省瓦房店市（古复州）一带，属北方皮影重要支系。影人以驴皮或牛皮雕刻，造型粗犷有力，唱腔融合当地民歌与梆子，表演时以灯光映影，配以打击乐与弦乐。",
+                status: "传承现状：复州皮影戏班社数量减少，但仍有传承人坚持演出。创新方面，皮影元素被用于动画短片创作，当地学校开设皮影兴趣课程，尝试数字化影人制作。"
+            },
+            "吉林": {
+                name: "满族说部",
+                desc: "满族说部是满族及其先民口耳相传的长篇叙事文学，内容涵盖创世神话、英雄史诗、家族历史与民俗风情。说部由“乌勒本”演变而来，讲述者以说唱结合的方式传承，被誉为北方民族的“活史诗”。",
+                status: "传承现状：满族说部已出版多部整理文本，传承人高龄化问题突出。创新方面，部分说部故事被改编为舞台剧和有声书，高校研究团队开展数字化存档。"
+            },
+            "黑龙江": {
+                name: "赫哲族伊玛堪",
+                desc: "伊玛堪是赫哲族一种说唱结合的叙事艺术，表演者以说、唱、吟、诵交替讲述英雄故事与渔猎生活，无伴奏乐器，全靠嗓音与表情。伊玛堪是赫哲族语言与文化传承的核心载体。",
+                status: "传承现状：赫哲族伊玛堪曾被列入联合国急需保护名录，现已有传习所和传承人。创新方面，伊玛堪片段被融入旅游演出，鱼皮制作技艺与伊玛堪结合开发文创产品。"
+            },
+            "上海": {
+                name: "浦东绕龙灯",
+                desc: "绕龙灯是旧时上海浦东民众对舞龙活动的俗称，多出现在节日喜庆和求雨、禳灾、酬神等民间祭祀活动中。浦东舞龙形式多样，有布龙、纱龙、草龙、香火龙等，其中三林镇舞龙队最为著名，动作矫健，套路丰富。",
+                status: "传承现状：浦东绕龙灯在三林镇等地活态传承，有固定表演团队。创新方面，舞龙与学校体育课程结合，龙狮元素被用于商业庆典和文旅节庆，形成品牌化运作。"
+            },
+            "江苏": {
+                name: "徐州香包",
+                desc: "香包又名香囊、香缨，俗称香布袋，是传统佩饰物。徐州香包制作技艺别具特色，以棉布、丝绸为面料，内填中草药香料，造型有如意、元宝、葫芦、生肖等，刺绣纹样古朴，兼具装饰与驱虫辟秽功能。",
+                status: "传承现状：徐州香包有代表性传承人工作室，产品远销海内外。创新方面，香包与时尚配饰、汽车挂件结合，中药配方根据现代需求调整，线上销售渠道成熟。"
+            },
+            "浙江": {
+                name: "西湖龙井绿茶制作技艺",
+                desc: "西湖龙井是中国最著名的绿茶之一，产于浙江杭州西湖周边群山。其制作技艺包括采摘、摊放、青锅、回潮、辉锅等工序，全凭手工经验掌控火候与手法，成品茶扁平光滑、色泽翠绿、香气清高、滋味甘醇。",
+                status: "传承现状：西湖龙井核心产区仍有手工炒茶师傅，但机械化比例上升。创新方面，龙井茶与茶饮品牌联名推出限定产品，茶旅融合项目让游客体验炒茶，手工茶作为高端礼品保持市场。"
+            },
+            "安徽": {
+                name: "黄山毛峰制作技艺",
+                desc: "黄山毛峰属绿茶烘青类，原产地为黄山市徽州区富溪乡等地。其制作技艺包括采摘、杀青、揉捻、烘焙等工序，成品茶形似雀舌，白毫显露，色如象牙，鱼叶金黄，香气清鲜高长，滋味醇厚回甘。",
+                status: "传承现状：黄山毛峰制作技艺有国家级代表性传承人，产区茶农普遍掌握传统工艺。创新方面，茶企开发毛峰袋泡茶、冷泡茶产品，结合电商直播推广，茶文化研学游兴起。"
+            },
+            "福建": {
+                name: "泉州提线木偶戏",
+                desc: "泉州提线木偶戏古称“傀儡戏”，由艺人操作木偶表演故事。泉州提线木偶以线规繁多著称，一个木偶最多可牵三十余条线，表演细腻传神，剧目保留了大量古老曲牌与科仪，被誉为“东方艺术珍品”。",
+                status: "传承现状：泉州市木偶剧团为国家级保护单位，常年赴海外演出。创新方面，木偶戏与动画、短视频结合，木偶头雕刻技艺开发文创衍生品，年轻演员通过直播展示线规技艺。"
+            },
+            "江西": {
+                name: "婺源傩舞",
+                desc: "婺源傩舞是流传于江西婺源的一种驱鬼逐疫、祭祀功能的民间舞蹈，一般在大年初一到正月十六期间表演。舞者头戴木雕面具，动作刚劲古朴，配以锣鼓伴奏，现存傩舞节目丰富，有“开天辟地”“太阳射月”等。",
+                status: "传承现状：婺源傩舞有固定表演队伍，春节期间仍按传统习俗演出。创新方面，傩舞面具被开发为旅游纪念品，傩舞片段融入景区实景演出，吸引研学团队体验。"
+            },
+            "山东": {
+                name: "潍坊风筝",
+                desc: "潍坊风筝制作技艺历史悠久，以选材讲究、造型优美、扎糊精巧、放飞高稳著称。潍坊风筝品类丰富，有硬翅、软翅、串式、板式等，题材涵盖人物、禽鸟、昆虫、吉祥图案，色彩艳丽，工笔重彩。",
+                status: "传承现状：潍坊国际风筝会持续举办，风筝产业规模可观。创新方面，风筝与夜光材料、LED结合开发夜光风筝，风筝元素用于服装和家居设计，线上定制风筝服务兴起。"
+            },
+            "河南": {
+                name: "信阳毛尖茶制作技艺",
+                desc: "信阳毛尖是中国著名绿茶之一，产于河南信阳一带。其制作技艺包括采摘、摊晾、生锅、熟锅、初烘、摊凉、复烘等工序，成品茶条索细圆紧直，白毫显露，汤色嫩绿明亮，香气清高，滋味鲜爽。",
+                status: "传承现状：信阳毛尖制作技艺有代表性传承人，产区茶农普遍沿用传统工艺。创新方面，茶企推出毛尖茶饮料、茶食品，茶旅一体化项目让游客体验采茶制茶，电商销售占比逐年提升。"
+            },
+            "湖北": {
+                name: "恩施玉露制作技艺",
+                desc: "恩施玉露是中国现存不多的蒸青绿茶之一，产于湖北恩施。其制作技艺保留唐代蒸青工艺，经蒸汽杀青、扇干水气、铲头毛火、揉捻、铲二毛火、整形上光等工序，成品茶色泽苍翠润绿，形如松针，汤色清澈，滋味醇爽。",
+                status: "传承现状：恩施玉露制作技艺有国家级传承人，当地茶企坚持蒸青工艺。创新方面，玉露茶与茶饮品牌合作推出限定饮品，蒸青工艺被用于开发抹茶类产品，茶文化节带动旅游。"
+            },
+            "湖南": {
+                name: "千两茶制作技艺",
+                desc: "千两茶制作技艺发源于湖南益阳安化县，是黑茶紧压茶的代表。千两茶以竹篾捆扎成柱状，每支重约老秤一千两，制作需经筛分、拼配、汽蒸、装篓、踩压、捆扎、日晒夜露等工序，成品茶汤色橙黄，滋味醇厚，有槟榔香。",
+                status: "传承现状：安化黑茶产业规模扩大，千两茶制作技艺有代表性传承人。创新方面，千两茶被开发为便携小包装，茶柱造型用于家居装饰，黑茶与奶茶、烘焙食品结合开拓新消费场景。"
+            },
+            "广东": {
+                name: "粤剧",
+                desc: "粤剧主要流行于广东全省、广西南部及香港、澳门等粤方言地区。粤剧融合唱腔、念白、做功、武打，音乐以梆子、二黄为主，兼收粤曲小调，剧目丰富，服饰华丽，是岭南文化的标志性艺术形式。",
+                status: "传承现状：广东粤剧院及各市粤剧团常年演出，粤剧进校园活动广泛开展。创新方面，粤剧与流行音乐、电影跨界合作，粤剧元素融入国潮服饰设计，线上直播演出吸引年轻观众。"
+            },
+            "广西": {
+                name: "六堡茶制作技艺",
+                desc: "六堡茶制作技艺是以广西梧州等地茶叶为原料，经采青、晾青、杀青、揉捻、沤堆、复揉、干燥等工序制成黑茶的传统技艺。成品茶色泽黑褐光润，汤色琥珀黄红，滋味醇厚甘爽，有槟榔香味，越陈越佳。",
+                status: "传承现状：六堡茶制作技艺有国家级传承人，梧州茶企众多。创新方面，六堡茶与奶茶、柑普茶结合开发新品，茶船古道文化体验游兴起，电商直播带动销售。"
+            },
+            "海南": {
+                name: "黎族原始制陶技艺",
+                desc: "黎族原始制陶技艺是海南黎族传承至今的古老制陶方法，采用泥条盘筑法成型，无需轮盘，以露天堆烧方式烧制。陶器造型古朴，纹饰以刻划纹、篮纹为主，是研究原始陶器制作工艺的活化石。",
+                status: "传承现状：黎族制陶技艺有代表性传承人，但掌握者人数有限。创新方面，陶器被开发为茶具、花器文创产品，制陶体验纳入乡村旅游项目，高校设计团队介入改良器型。"
+            },
+            "重庆": {
+                name: "蜀绣（重庆蜀绣）",
+                desc: "蜀绣是中国四大名绣之一，在巴蜀地区传承至今已有上千年历史。以重庆渝中区为中心的重庆蜀绣，风格大胆夸张、幽默逗趣、贴近生活，针法丰富，以晕针、铺针、滚针等见长，题材多为花鸟鱼虫、人物山水。",
+                status: "传承现状：重庆蜀绣有代表性传承人工作室，产品以高端定制为主。创新方面，蜀绣与服装、手袋、家居饰品结合，开发小件文创，线上展示刺绣过程吸引年轻消费者。"
+            },
+            "四川": {
+                name: "蜀绣",
+                desc: "蜀绣是中国四大名绣之一，以成都为中心，在巴蜀地区传承上千年。蜀绣针法严谨、针脚平齐、色彩明快，擅长绣制熊猫、鲤鱼、芙蓉等题材，既有巨幅屏风，也有日用绣品，兼具观赏与实用价值。",
+                status: "传承现状：四川现有蜀绣传承人及绣娘数千人，成都设有蜀绣公园和传习所。创新方面，蜀绣与时尚品牌联名，绣片用于牛仔服饰、球鞋设计，蜀绣体验课进入文旅场景。"
+            },
+            "贵州": {
+                name: "苗绣",
+                desc: "苗绣是苗族妇女世代传承的刺绣技艺，针法丰富，有平绣、破线绣、辫绣、锡绣、打籽绣等数十种。纹样多取材于苗族古歌与神话，如蝴蝶妈妈、姜央、龙、鸟、鱼等，色彩浓烈，构图自由，被誉为“穿在身上的史诗”。",
+                status: "传承现状：贵州苗绣产业带动大量绣娘就业，松桃苗绣等品牌取得国际授权。创新方面，苗绣纹样被用于世界杯特许商品、时尚服饰和家居布艺，数字化纹样库建设推进，绣娘通过订单在家门口增收。"
+            },
+            "云南": {
+                name: "普洱茶制作技艺（贡茶制作技艺）",
+                desc: "普洱茶制作技艺（贡茶制作技艺）流传于云南普洱市宁洱县一带，是普洱茶传统加工技艺的代表。工艺包括采摘、杀青、揉捻、晒干、蒸压成型等，贡茶技艺尤重选料与压制，成品茶饼形端正，汤色橙黄，滋味醇厚。",
+                status: "传承现状：普洱茶制作技艺有国家级传承人，产区茶农广泛掌握传统工艺。创新方面，普洱茶与柑普、茶膏、茶饮料结合，茶山旅游和制茶体验项目成熟，电商直播成为重要销售渠道。"
+            },
+            "西藏": {
+                name: "热巴舞",
+                desc: "热巴舞是由藏族“热巴”艺人表演的舞蹈形式，以铃鼓为主，融说唱、歌舞、杂技、气功于一体。热巴艺人过去多以家庭为单位流浪卖艺，表演时男子摇铃，女子击鼓，动作热烈奔放，技巧高超，面具奇特。",
+                status: "传承现状：热巴舞列入国家级非遗名录，西藏各地有热巴表演团队。创新方面，热巴舞片段被搬上舞台化演出，铃鼓元素用于文创设计，旅游节庆中热巴表演成为吸引游客的节目。"
+            },
+            "陕西": {
+                name: "凤翔彩绘泥塑",
+                desc: "凤翔彩绘泥塑是陕西凤翔县的一种民间美术，当地人称“泥货”。以当地粘性板板土为原料，经捏塑、制模、彩绘而成，造型夸张憨拙，色彩鲜艳，纹饰多用牡丹、莲花、生肖等吉祥图案，兼具陈设与祈福功能。",
+                status: "传承现状：凤翔六营村仍有众多泥塑艺人，产品销往全国。创新方面，泥塑造型被用于表情包、文创摆件，十二生肖系列成为春节热销品，体验工坊接待研学游客。"
+            },
+            "甘肃": {
+                name: "环县道情皮影戏",
+                desc: "环县道情皮影戏是流行于甘肃环县一带的皮影戏形式，以道情为唱腔，影人以牛皮雕刻，造型质朴，线条粗犷。表演时一人主唱，多人帮腔，配以渔鼓、简板等乐器，剧目多取材于历史演义与民间故事。",
+                status: "传承现状：环县道情皮影戏有代表性传承人，当地有皮影戏班社。创新方面，皮影戏进校园开展传承教学，影人雕刻开发文创产品，数字化记录保存传统剧目。"
+            },
+            "青海": {
+                name: "热贡艺术",
+                desc: "热贡艺术是青海同仁地区藏传佛教艺术的总称，包括唐卡、壁画、堆绣、雕塑等。唐卡以矿物颜料绘制，色彩浓丽，线条精细，内容多为佛教神祇与教义故事，绘制过程遵循严格仪轨，兼具宗教与艺术价值。",
+                status: "传承现状：热贡艺术有国家级传承人，同仁地区画师众多，唐卡产业规模可观。创新方面，唐卡元素被用于文创产品，迷你唐卡和印刷品满足大众消费，画师通过线上平台接受定制。"
+            },
+            "宁夏": {
+                name: "回族民间器乐",
+                desc: "回族民间器乐是宁夏回族群众在长期生活中创造的音乐形式，代表性乐器有口弦、泥哇呜、咪咪等。口弦以竹片或金属片制作，含在口中弹拨，音色清越；泥哇呜以泥土捏制，声音古朴，多用于自娱和节庆。",
+                status: "传承现状：回族民间器乐有代表性传承人，但年轻人学习意愿有限。创新方面，口弦与电子音乐结合进行实验性演出，泥哇呜被开发为旅游纪念品，学校音乐课引入器乐体验。"
+            },
+            "新疆": {
+                name: "维吾尔木卡姆艺术",
+                desc: "维吾尔木卡姆是集歌、舞、乐于一体的大型综合艺术形式，以十二套木卡姆为代表，每套包含穷乃额曼、达斯坦、麦西热甫等部分，歌词多为古典诗歌，音乐结构宏大，节奏丰富，是维吾尔族文化的重要载体。",
+                status: "传承现状：新疆各地有木卡姆传承中心和表演团体，木卡姆艺术节定期举办。创新方面，木卡姆片段与流行音乐、爵士乐融合，乐器改良适应现代演出，旅游演艺中木卡姆节目广受欢迎。"
+            },
+            "香港": {
+                name: "粤剧（香港粤剧）",
+                desc: "粤剧在香港传承有序，是香港重要的传统文化形式。香港粤剧既保留传统神功戏演出，也有剧场化、现代化的制作，表演团体众多，每年都有粤剧节和新人培养计划，是粤方言地区粤剧艺术的重要阵地。",
+                status: "传承现状：香港粤剧有多个专业剧团和业余社团，粤剧发展基金支持创作与传承。创新方面，粤剧与多媒体舞台技术结合，年轻演员尝试实验性剧目，校园粤剧推广计划持续开展。"
+            },
+            "澳门": {
+                name: "粤剧（澳门粤剧）",
+                desc: "粤剧在澳门流行已久，澳门粤剧曲艺社团众多，演出活动频繁。澳门粤剧既演出传统剧目，也结合本地题材创作，是澳门华人社区重要的文化纽带，体现岭南文化与澳门本土生活的交融。",
+                status: "传承现状：澳门有众多粤剧曲艺社团，政府支持粤剧展演和传承活动。创新方面，粤剧与澳门旅游文化节结合，曲艺社团进社区和学校演出，年轻票友通过社交媒体传播粤剧片段。"
+            },
+            "台湾": {
+                name: "歌仔戏",
+                desc: "歌仔戏是台湾本土孕育的戏曲剧种，以闽南语演唱，融合锦歌、车鼓、采茶等民间艺术。表演风格活泼自由，唱腔以哭调、七字调为主，剧目多取材于民间故事和历史演义，是台湾最具代表性的传统戏剧之一。",
+                status: "传承现状：台湾有歌仔戏职业剧团和校园社团，电视台曾长期播出歌仔戏节目。创新方面，歌仔戏与现代剧场、音乐剧结合，年轻演员尝试跨语种演出，校园传承计划持续推广。"
+            }
+        };
+
+        // ========== ECharts 地图渲染 ==========
+        const chartDom = document.getElementById('chinaMap');
+        const myChart = echarts.init(chartDom);
+
+        const mapData = Object.keys(heritageData).map(name => ({ name, value: 1 }));
+
+        const option = {
+            backgroundColor: 'transparent',
+            tooltip: {
+                trigger: 'item',
+                backgroundColor: '#faf6f0',
+                borderColor: '#cbb9a6',
+                borderWidth: 1,
+                textStyle: { color: '#3a2c24', fontSize: 13, fontFamily: 'Songti SC, Noto Serif SC, serif' },
+                formatter: params => {
+                    const p = params.name;
+                    const d = heritageData[p];
+                    if (d) {
+                        return `<div style="padding:4px 8px;"><strong>${p}</strong><br/>非遗：${d.name}</div>`;
+                    }
+                    return `<div style="padding:4px 8px;"><strong>${p}</strong></div>`;
+                }
+            },
+            series: [
+                {
+                    name: '非遗地图',
+                    type: 'map',
+                    map: 'china',
+                    roam: false,
+                    zoom: 1.15,
+                    selectedMode: 'single',
+                    label: {
+                        show: true,
+                        fontSize: 9,
+                        color: '#4a372b',
+                        fontFamily: 'Songti SC, Noto Serif SC, serif'
+                    },
+                    itemStyle: {
+                        areaColor: '#e6d9c8',
+                        borderColor: '#8a735e',
+                        borderWidth: 0.8
+                    },
+                    emphasis: {
+                        label: { show: true, color: '#2b1e16', fontWeight: 'bold' },
+                        itemStyle: {
+                            areaColor: '#c9a87c',
+                            borderColor: '#5a3e2e',
+                            borderWidth: 1.4,
+                            shadowBlur: 10,
+                            shadowColor: 'rgba(158, 43, 43, 0.35)'
+                        }
+                    },
+                    select: {
+                        label: { show: true, color: '#f3ede4' },
+                        itemStyle: {
+                            areaColor: '#9e2b2b',
+                            borderColor: '#5e1616',
+                            borderWidth: 1.5
+                        }
+                    },
+                    data: mapData
+                }
+            ]
+        };
+
+        myChart.setOption(option);
+
+        myChart.on('click', params => {
+            const provinceName = params.name;
+            if (heritageData[provinceName]) {
+                renderHeritage(provinceName);
+            }
+        });
+
+        // ========== 渲染非遗内容 ==========
+        const heritageContent = document.getElementById('heritageContent');
+
+        function renderHeritage(provinceName) {
+            const data = heritageData[provinceName];
+            if (!data) {
+                heritageContent.innerHTML = `<div class="heritage-placeholder">— 该省份数据整理中 —</div>`;
+                return;
+            }
+
+            heritageContent.innerHTML = `
+                <div class="heritage-item">
+                    <div class="heritage-image-wrap">
+                        <div class="heritage-art">${svgArt(provinceName)}</div>
+                    </div>
+                    <div class="heritage-info">
+                        <div class="heritage-name">${data.name}</div>
+                        <div class="heritage-province-tag">${provinceName} · 非物质文化遗产</div>
+                        <div class="heritage-desc">${data.desc}</div>
+                        <div class="heritage-status">${data.status}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            myChart.dispatchAction({ type: 'select', name: '北京' });
+            renderHeritage('北京');
+        });
+
+        window.addEventListener('resize', () => myChart.resize());
+    </script>
+</body>
+</html>
